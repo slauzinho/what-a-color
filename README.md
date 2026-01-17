@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="icon1.png" width="128" height="128" alt="What a Color icon">
+</p>
+
 # What a Color
 
 A lightweight native macOS menu bar utility that provides a system-wide color picker accessible via a customizable keyboard shortcut.
@@ -19,59 +23,36 @@ A lightweight native macOS menu bar utility that provides a system-wide color pi
 
 ## Building
 
-### Using Swift Package Manager
+### Build the App Bundle
 
-Clone the repository and build using Swift:
+The app must be built as a proper `.app` bundle (required for notifications and other macOS features):
 
 ```bash
 git clone https://github.com/yourusername/what-a-color.git
 cd what-a-color
-swift build -c release
+./scripts/build-app.sh
 ```
 
-The built executable will be at `.build/release/WhatAColor`.
+This creates `What a Color.app` in the project root.
 
-### Running from Source
+### Install
 
-For development, you can build and run directly:
+Drag `What a Color.app` to your Applications folder, or run:
 
 ```bash
-swift run
+cp -r "What a Color.app" /Applications/
 ```
 
-### Creating an App Bundle (Optional)
+### Development
 
-To create a proper macOS app bundle that can be placed in `/Applications`:
+For development, you still need to run as an app bundle:
 
 ```bash
-swift build -c release
-
-# Create app bundle structure
-mkdir -p "What a Color.app/Contents/MacOS"
-cp .build/release/WhatAColor "What a Color.app/Contents/MacOS/"
-
-# Create Info.plist
-cat > "What a Color.app/Contents/Info.plist" << EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleExecutable</key>
-    <string>WhatAColor</string>
-    <key>CFBundleIdentifier</key>
-    <string>com.whatcolor.app</string>
-    <key>CFBundleName</key>
-    <string>What a Color</string>
-    <key>CFBundleVersion</key>
-    <string>1.0</string>
-    <key>LSMinimumSystemVersion</key>
-    <string>13.0</string>
-    <key>LSUIElement</key>
-    <true/>
-</dict>
-</plist>
-EOF
+./scripts/build-app.sh
+open "What a Color.app"
 ```
+
+> **Note:** Running `swift run` directly will crash because macOS notifications require a proper app bundle with a bundle identifier.
 
 ## Permissions
 
