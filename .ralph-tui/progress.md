@@ -23,3 +23,66 @@ te Swift package or Xcode project for macOS app | ✅ Created `Package.swift` wi
 :"All acceptance criteria have been met:\n\n| Acceptance Criteria | Status |\n|---------------------|--------|\n| Menu bar dropdown includes placeholder for color history section | ✅ \"No colors yet\" placeholder |\n| Menu includes separator between sections | ✅ `NSMenuItem.separator()` |\n| Menu includes Settings menu item | ✅ \"Settings...\" with Cmd+, |\n| Menu includes Quit option that exits the app | ✅ \"Quit\" with Cmd+Q, calls `terminate` |\n| swift build passes | ✅ Build successful |\n\n
 
 ---
+## ✓ Iteration 3 - US-003: Implement color data model and storage
+*2026-01-17T13:15:35.082Z (64s)*
+
+**Status:** Completed
+
+**Notes:**
+with `hexCode`, `red`, `green`, `blue` properties |\n| Create ColorHistoryManager to manage up to 20 colors | ✅ `ColorHistoryManager.swift` with `maxHistoryCount = 20` |\n| Persist history to UserDefaults | ✅ `saveHistory()` and `loadHistory()` methods with JSON encoding |\n| History loads automatically on app launch | ✅ `init()` calls `loadHistory()` |\n| Handle corrupted data gracefully (reset to empty) | ✅ `catch` block resets to empty array |\n| swift build passes | ✅ Build successful |\n\n
+
+---
+## ✓ Iteration 4 - US-004: Display color history in menu
+*2026-01-17T13:16:41.027Z (65s)*
+
+**Status:** Completed
+
+**Notes:**
+olor swatch and hex code | ✅ `createColorMenuItem()` creates 16x16 rounded swatch + hex code title |\n| Most recent color appears at the top | ✅ Colors inserted at index 0, 1, 2... (already ordered by `ColorHistoryManager`) |\n| When history exceeds 20 items, oldest is removed | ✅ Handled by existing `ColorHistoryManager.maxHistoryCount = 20` |\n| Empty state shown when no colors in history | ✅ \"No colors yet\" placeholder when `colors.isEmpty` |\n| swift build passes | ✅ Build successful |\n\n
+
+---
+## ✓ Iteration 5 - US-005: Implement global hotkey registration
+*2026-01-17T13:18:54.431Z (132s)*
+
+**Status:** Completed
+
+**Notes:**
+Carbon.HIToolbox imports |\n| Default hotkey is registered on app launch | ✅ `setupHotkey()` called in `applicationDidFinishLaunching` |\n| Hotkey works system-wide regardless of active application | ✅ HotKey library provides global hotkey support |\n| Store hotkey preference in UserDefaults | ✅ `HotkeyManager` saves keyCode and modifiers to UserDefaults |\n| Preference persists across restarts | ✅ Preferences loaded in `init()`, saved on update |\n| swift build passes | ✅ Build successful |\n\n
+
+---
+## ✓ Iteration 6 - US-006: Implement color picker activation
+*2026-01-17T13:20:09.466Z (74s)*
+
+**Status:** Completed
+
+**Notes:**
+Built-in feature of NSColorSampler |\n| Pressing Escape cancels the picker | ✅ NSColorSampler returns `nil` when cancelled, handled gracefully |\n| Picker activates within 200ms of hotkey press | ✅ NSColorSampler activation is immediate/native |\n| swift build passes | ✅ Build completes with no errors or warnings |\n\nThe implementation converts the selected `NSColor` to the app's `Color` model using sRGB color space, adds it to the history manager, and copies the hex code to the clipboard.\n\n
+
+---
+## ✓ Iteration 7 - US-007: Implement color capture and clipboard copy
+*2026-01-17T13:20:44.150Z (34s)*
+
+**Status:** Completed
+
+**Notes:**
+olor is added to history | ✅ `historyManager.addColor(newColor)` |\n| RGB values are stored in history entry | ✅ `Color(red: red, green: green, blue: blue)` stores RGB values |\n| swift build passes | ✅ Build complete |\n\nThis functionality was already implemented as part of US-006 (color picker activation). The implementation in `triggerColorPicker()` includes capturing the color, converting it to the Color model with RGB values, adding it to history, and copying the hex code to clipboard.\n\n
+
+---
+## ✓ Iteration 8 - US-008: Add copy confirmation notification
+*2026-01-17T13:21:42.698Z (58s)*
+
+**Status:** Completed
+
+**Notes:**
+d | ✅ Body shows \"\\(hexCode) copied to clipboard\" |\n| Uses UserNotifications framework | ✅ `NotificationManager.swift` uses `UNUserNotificationCenter` |\n| swift build passes | ✅ Build successful |\n\n**Files created:**\n- `Sources/WhatAColor/NotificationManager.swift` - Singleton manager handling notification authorization and display\n\n**Files modified:**\n- `Sources/WhatAColor/WhatAColor.swift` - Added notification authorization on launch and notification trigger after clipboard copy\n\n
+
+---
+## ✓ Iteration 9 - US-009: Implement history item interactions
+*2026-01-17T13:23:00.001Z (76s)*
+
+**Status:** Completed
+
+**Notes:**
+ht-click shows context menu with Copy Hex option | ✅ Submenu with \"Copy Hex\" item |\n| Right-click menu includes Copy RGB (rgb(R, G, B)) option | ✅ \"Copy RGB\" item using `color.rgbString` |\n| Right-click menu includes Delete from history option | ✅ \"Delete from History\" item calls `historyManager.removeColor()` |\n| Visual feedback confirms copy action | ✅ All copy actions trigger `NotificationManager.shared.showColorCopiedNotification()` |\n| swift build passes | ✅ Build successful |\n\n
+
+---

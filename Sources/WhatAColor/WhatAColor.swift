@@ -223,7 +223,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openSettings() {
-        // Settings functionality will be implemented later
+        SettingsWindowController.shared.showWindow()
     }
 
     @objc private func quitApp() {
