@@ -36,12 +36,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func triggerColorPicker() {
-        // Color picker functionality will be implemented in a future user story
-        // For now, just flash the menu bar icon to show the hotkey works
-        if let button = statusItem?.button {
-            button.highlight(true)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                button.highlight(false)
+        let sampler = NSColorSampler()
+        sampler.show { [weak self] selectedColor in
+            MainActor.assumeIsolated {
+                guard let self = self, let color = selectedColor else {
+                    // User cancelled (pressed Escape) or picker was dismissed
+                    return
+                }
+
+                // Convert NSColor to our Color model
+                // Ensure we're in RGB color space
+                guard let rgbColor = color.usingColorSpace(.sRGB) else {
+                    return
+                }
+
+                let red = Int(round(rgbColor.redComponent * 255))
+                let green = Int(round(rgbColor.greenComponent * 255))
+                let blue = Int(round(rgbColor.blueComponent * 255))
+
+                if let newColor = Color(red: red, green: green, blue: blue) {
+                    self.historyManager.addColor(newColor)
+
+                    // Copy to clipboard immediately
+                    let pasteboard = NSPasteboard.general
+                    pasteboard.clearContents()
+                    pasteboard.setString(newColor.hexCode, forType: .string)
+                }
             }
         }
     }
