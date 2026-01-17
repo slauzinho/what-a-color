@@ -15,8 +15,13 @@ struct WhatAColorApp {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var menu: NSMenu?
+    private var historyManager: ColorHistoryManager!
+    private var historyMenuItems: [NSMenuItem] = []
+    private var emptyStateItem: NSMenuItem?
+    private var separatorItem: NSMenuItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        historyManager = ColorHistoryManager()
         setupMenuBar()
     }
 
@@ -28,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         menu = NSMenu()
+        menu?.delegate = self
         setupMenuItems()
         statusItem?.menu = menu
     }
@@ -35,13 +41,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func setupMenuItems() {
         guard let menu = menu else { return }
 
-        // Color history section placeholder
-        let historyPlaceholder = NSMenuItem(title: "No colors yet", action: nil, keyEquivalent: "")
-        historyPlaceholder.isEnabled = false
-        menu.addItem(historyPlaceholder)
+        // Build color history section
+        updateHistorySection()
 
         // Separator between sections
-        menu.addItem(NSMenuItem.separator())
+        separatorItem = NSMenuItem.separator()
+        menu.addItem(separatorItem!)
 
         // Settings menu item
         let settingsItem = NSMenuItem(title: "Settings...", action: #selector(openSettings), keyEquivalent: ",")
@@ -54,11 +59,93 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(quitItem)
     }
 
+    private func updateHistorySection() {
+        guard let menu = menu else { return }
+
+        // Remove existing history items
+        for item in historyMenuItems {
+            menu.removeItem(item)
+        }
+        historyMenuItems.removeAll()
+
+        if let emptyItem = emptyStateItem {
+            menu.removeItem(emptyItem)
+            emptyStateItem = nil
+        }
+
+        let colors = historyManager.colors
+
+        if colors.isEmpty {
+            // Show empty state
+            let placeholder = NSMenuItem(title: "No colors yet", action: nil, keyEquivalent: "")
+            placeholder.isEnabled = false
+            emptyStateItem = placeholder
+
+            // Insert at beginning of menu
+            menu.insertItem(placeholder, at: 0)
+        } else {
+            // Show color history (most recent first, already sorted by ColorHistoryManager)
+            for (index, color) in colors.enumerated() {
+                let menuItem = createColorMenuItem(for: color)
+                historyMenuItems.append(menuItem)
+                menu.insertItem(menuItem, at: index)
+            }
+        }
+    }
+
+    private func createColorMenuItem(for color: Color) -> NSMenuItem {
+        let menuItem = NSMenuItem(title: color.hexCode, action: #selector(colorItemClicked(_:)), keyEquivalent: "")
+        menuItem.target = self
+        menuItem.representedObject = color
+
+        // Create color swatch image
+        let swatchSize = NSSize(width: 16, height: 16)
+        let swatchImage = NSImage(size: swatchSize)
+        swatchImage.lockFocus()
+
+        let nsColor = NSColor(
+            red: CGFloat(color.red) / 255.0,
+            green: CGFloat(color.green) / 255.0,
+            blue: CGFloat(color.blue) / 255.0,
+            alpha: 1.0
+        )
+        nsColor.setFill()
+
+        let rect = NSRect(origin: .zero, size: swatchSize)
+        let path = NSBezierPath(roundedRect: rect, xRadius: 3, yRadius: 3)
+        path.fill()
+
+        // Add subtle border
+        NSColor.gray.withAlphaComponent(0.3).setStroke()
+        path.lineWidth = 0.5
+        path.stroke()
+
+        swatchImage.unlockFocus()
+
+        menuItem.image = swatchImage
+        return menuItem
+    }
+
+    @objc private func colorItemClicked(_ sender: NSMenuItem) {
+        guard let color = sender.representedObject as? Color else { return }
+        // Copy hex code to clipboard
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(color.hexCode, forType: .string)
+    }
+
     @objc private func openSettings() {
         // Settings functionality will be implemented later
     }
 
     @objc private func quitApp() {
         NSApplication.shared.terminate(nil)
+    }
+}
+
+extension AppDelegate: NSMenuDelegate {
+    func menuWillOpen(_ menu: NSMenu) {
+        // Refresh history when menu opens to reflect any changes
+        updateHistorySection()
     }
 }
