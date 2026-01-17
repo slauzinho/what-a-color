@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         historyManager = ColorHistoryManager()
         setupMenuBar()
         setupHotkey()
+        NotificationManager.shared.requestAuthorization()
     }
 
     private func setupHotkey() {
@@ -61,6 +62,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     let pasteboard = NSPasteboard.general
                     pasteboard.clearContents()
                     pasteboard.setString(newColor.hexCode, forType: .string)
+
+                    // Show confirmation notification
+                    NotificationManager.shared.showColorCopiedNotification(hexCode: newColor.hexCode)
                 }
             }
         }
