@@ -6,10 +6,11 @@ final class SettingsWindowController: NSWindowController {
 
     private var hotkeyRecorderView: HotkeyRecorderView?
     private var hotkeyManager: HotkeyManager?
+    private var launchAtLoginCheckbox: NSButton?
 
     private init() {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 400, height: 150),
+            contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -81,6 +82,20 @@ final class SettingsWindowController: NSWindowController {
         helpText.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(helpText)
 
+        // General section title
+        let generalSectionTitle = NSTextField(labelWithString: "General")
+        generalSectionTitle.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
+        generalSectionTitle.textColor = .labelColor
+        generalSectionTitle.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(generalSectionTitle)
+
+        // Launch at Login checkbox
+        let launchCheckbox = NSButton(checkboxWithTitle: "Launch at Login", target: self, action: #selector(launchAtLoginToggled(_:)))
+        launchCheckbox.translatesAutoresizingMaskIntoConstraints = false
+        launchCheckbox.state = LaunchAtLoginManager.shared.isEnabled ? .on : .off
+        launchAtLoginCheckbox = launchCheckbox
+        contentView.addSubview(launchCheckbox)
+
         NSLayoutConstraint.activate([
             // Section title
             sectionTitle.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 20),
@@ -101,6 +116,14 @@ final class SettingsWindowController: NSWindowController {
             helpText.topAnchor.constraint(equalTo: recorder.bottomAnchor, constant: 12),
             helpText.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             helpText.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+
+            // General section title
+            generalSectionTitle.topAnchor.constraint(equalTo: helpText.bottomAnchor, constant: 20),
+            generalSectionTitle.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+
+            // Launch at Login checkbox
+            launchCheckbox.topAnchor.constraint(equalTo: generalSectionTitle.bottomAnchor, constant: 12),
+            launchCheckbox.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
         ])
 
         window.contentView = contentView
@@ -111,7 +134,26 @@ final class SettingsWindowController: NSWindowController {
         if let manager = hotkeyManager {
             hotkeyRecorderView?.setHotkey(keyCode: manager.keyCode, modifiers: manager.modifiers)
         }
+        // Update launch at login checkbox state
+        launchAtLoginCheckbox?.state = LaunchAtLoginManager.shared.isEnabled ? .on : .off
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func launchAtLoginToggled(_ sender: NSButton) {
+        let shouldEnable = sender.state == .on
+        do {
+            try LaunchAtLoginManager.shared.setEnabled(shouldEnable)
+        } catch {
+            // Revert checkbox state on failure
+            sender.state = shouldEnable ? .off : .on
+            // Show error alert
+            let alert = NSAlert()
+            alert.messageText = "Failed to Update Setting"
+            alert.informativeText = "Could not \(shouldEnable ? "enable" : "disable") launch at login: \(error.localizedDescription)"
+            alert.alertStyle = .warning
+            alert.addButton(withTitle: "OK")
+            alert.runModal()
+        }
     }
 }

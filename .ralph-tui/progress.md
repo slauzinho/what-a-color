@@ -86,3 +86,30 @@ d | ✅ Body shows \"\\(hexCode) copied to clipboard\" |\n| Uses UserNotificatio
 ht-click shows context menu with Copy Hex option | ✅ Submenu with \"Copy Hex\" item |\n| Right-click menu includes Copy RGB (rgb(R, G, B)) option | ✅ \"Copy RGB\" item using `color.rgbString` |\n| Right-click menu includes Delete from history option | ✅ \"Delete from History\" item calls `historyManager.removeColor()` |\n| Visual feedback confirms copy action | ✅ All copy actions trigger `NotificationManager.shared.showColorCopiedNotification()` |\n| swift build passes | ✅ Build successful |\n\n
 
 ---
+## ✓ Iteration 10 - US-010: Create settings window
+*2026-01-17T13:23:48.347Z (47s)*
+
+**Status:** Completed
+
+**Notes:**
+settings window**: The `openSettings()` method in AppDelegate now calls `SettingsWindowController.shared.showWindow()` which opens the settings window\n- **Window has proper macOS styling**: The window uses `.titled` and `.closable` style masks, standard macOS window appearance\n- **Window can be closed**: The `.closable` style mask enables the standard close button, and `isReleasedWhenClosed = false` ensures the window can be reopened\n- **swift build passes**: Build completed successfully\n\n
+
+---
+## ✓ Iteration 11 - US-011: Add customizable hotkey setting
+*2026-01-17T13:26:28.813Z (159s)*
+
+**Status:** Completed
+
+**Notes:**
+starts | ✅ Uses `UserDefaults` via existing `HotkeyManager.savePreferences()` |\n| swift build passes | ✅ Build completes with no errors or warnings |\n\n**Files created:**\n- `Sources/WhatAColor/HotkeyRecorderView.swift` - Custom NSView for recording keyboard shortcuts with validation\n\n**Files modified:**\n- `Sources/WhatAColor/SettingsWindowController.swift` - Added hotkey recorder UI to settings panel\n- `Sources/WhatAColor/WhatAColor.swift` - Connected settings window to hotkey manager\n\n
+
+---
+## ✓ Iteration 12 - US-012: Add launch at login setting
+*2026-01-17T13:28:05.904Z (96s)*
+
+**Status:** Completed
+
+**Notes:**
+ing persists across restarts | ✅ `SMAppService` automatically persists the registration state in macOS |\n| swift build passes | ✅ Build complete |\n\n**Files created:**\n- `Sources/WhatAColor/LaunchAtLoginManager.swift` - Singleton manager using `SMAppService.mainApp` for launch at login functionality\n\n**Files modified:**\n- `Sources/WhatAColor/SettingsWindowController.swift` - Added \"General\" section with Launch at Login checkbox toggle, expanded window height to accommodate the new UI\n\n
+
+---

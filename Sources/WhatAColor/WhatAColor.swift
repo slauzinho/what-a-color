@@ -26,6 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupMenuBar()
         setupHotkey()
         NotificationManager.shared.requestAuthorization()
+
+        // Check permissions on launch and show prompts if needed
+        PermissionsManager.shared.checkPermissionsOnLaunch()
     }
 
     private func setupHotkey() {
@@ -40,6 +43,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func triggerColorPicker() {
+        // Check if we have the required permissions before attempting to pick colors
+        if !PermissionsManager.shared.canUseColorPicker {
+            PermissionsManager.shared.showMissingPermissionError()
+            return
+        }
+
         let sampler = NSColorSampler()
         sampler.show { [weak self] selectedColor in
             MainActor.assumeIsolated {
