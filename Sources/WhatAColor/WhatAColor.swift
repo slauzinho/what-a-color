@@ -34,6 +34,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.triggerColorPicker()
         }
         hotkeyManager.registerHotkey()
+
+        // Configure settings window with hotkey manager
+        SettingsWindowController.shared.configure(hotkeyManager: hotkeyManager)
     }
 
     private func triggerColorPicker() {
