@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var menu: NSMenu?
     private var historyManager: ColorHistoryManager!
+    private var hotkeyManager: HotkeyManager!
     private var historyMenuItems: [NSMenuItem] = []
     private var emptyStateItem: NSMenuItem?
     private var separatorItem: NSMenuItem?
@@ -23,6 +24,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         historyManager = ColorHistoryManager()
         setupMenuBar()
+        setupHotkey()
+    }
+
+    private func setupHotkey() {
+        hotkeyManager = HotkeyManager()
+        hotkeyManager.onHotkeyTriggered = { [weak self] in
+            self?.triggerColorPicker()
+        }
+        hotkeyManager.registerHotkey()
+    }
+
+    private func triggerColorPicker() {
+        // Color picker functionality will be implemented in a future user story
+        // For now, just flash the menu bar icon to show the hotkey works
+        if let button = statusItem?.button {
+            button.highlight(true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                button.highlight(false)
+            }
+        }
     }
 
     private func setupMenuBar() {
