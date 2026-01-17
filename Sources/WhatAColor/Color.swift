@@ -43,4 +43,9 @@ struct Color: Codable, Equatable, Hashable {
         self.blue = blue
         self.hexCode = String(format: "#%02X%02X%02X", red, green, blue)
     }
+
+    /// Returns the color in RGB format: rgb(R, G, B)
+    var rgbString: String {
+        "rgb(\(red), \(green), \(blue))"
+    }
 }

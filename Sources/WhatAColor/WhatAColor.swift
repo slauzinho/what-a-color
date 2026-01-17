@@ -168,15 +168,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         swatchImage.unlockFocus()
 
         menuItem.image = swatchImage
+
+        // Create submenu for right-click context actions
+        let submenu = NSMenu()
+
+        let copyHexItem = NSMenuItem(title: "Copy Hex", action: #selector(copyHexClicked(_:)), keyEquivalent: "")
+        copyHexItem.target = self
+        copyHexItem.representedObject = color
+        submenu.addItem(copyHexItem)
+
+        let copyRGBItem = NSMenuItem(title: "Copy RGB", action: #selector(copyRGBClicked(_:)), keyEquivalent: "")
+        copyRGBItem.target = self
+        copyRGBItem.representedObject = color
+        submenu.addItem(copyRGBItem)
+
+        submenu.addItem(NSMenuItem.separator())
+
+        let deleteItem = NSMenuItem(title: "Delete from History", action: #selector(deleteColorClicked(_:)), keyEquivalent: "")
+        deleteItem.target = self
+        deleteItem.representedObject = color
+        submenu.addItem(deleteItem)
+
+        menuItem.submenu = submenu
+
         return menuItem
     }
 
     @objc private func colorItemClicked(_ sender: NSMenuItem) {
         guard let color = sender.representedObject as? Color else { return }
-        // Copy hex code to clipboard
+        copyToClipboard(color.hexCode)
+    }
+
+    @objc private func copyHexClicked(_ sender: NSMenuItem) {
+        guard let color = sender.representedObject as? Color else { return }
+        copyToClipboard(color.hexCode)
+    }
+
+    @objc private func copyRGBClicked(_ sender: NSMenuItem) {
+        guard let color = sender.representedObject as? Color else { return }
+        copyToClipboard(color.rgbString)
+    }
+
+    @objc private func deleteColorClicked(_ sender: NSMenuItem) {
+        guard let color = sender.representedObject as? Color else { return }
+        historyManager.removeColor(color)
+        updateHistorySection()
+    }
+
+    private func copyToClipboard(_ text: String) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(color.hexCode, forType: .string)
+        pasteboard.setString(text, forType: .string)
+        NotificationManager.shared.showColorCopiedNotification(hexCode: text)
     }
 
     @objc private func openSettings() {
