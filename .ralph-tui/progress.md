@@ -113,3 +113,12 @@ starts | ✅ Uses `UserDefaults` via existing `HotkeyManager.savePreferences()` 
 ing persists across restarts | ✅ `SMAppService` automatically persists the registration state in macOS |\n| swift build passes | ✅ Build complete |\n\n**Files created:**\n- `Sources/WhatAColor/LaunchAtLoginManager.swift` - Singleton manager using `SMAppService.mainApp` for launch at login functionality\n\n**Files modified:**\n- `Sources/WhatAColor/SettingsWindowController.swift` - Added \"General\" section with Launch at Login checkbox toggle, expanded window height to accommodate the new UI\n\n
 
 ---
+## ✓ Iteration 13 - US-013: Handle accessibility permissions
+*2026-01-17T13:29:34.629Z (88s)*
+
+**Status:** Completed
+
+**Notes:**
+ons are needed** - The alert includes explanatory text for each permission (Accessibility: \"Required for the global keyboard shortcut...\" and Screen Recording: \"Required to sample colors from any location...\")\n- **Graceful handling when permissions are denied** - The `triggerColorPicker()` method now checks `canUseColorPicker` before attempting to pick colors, and shows a helpful error dialog with an option to open System Settings\n- **swift build passes** - Build completed successfully\n\n
+
+---
