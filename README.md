@@ -102,3 +102,4 @@ what-a-color/
 ## License
 
 MIT License
+# what-a-color
