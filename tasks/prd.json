@@ -1,0 +1,234 @@
+{
+  "name": "What a Color",
+  "branchName": "ralph/what-a-color",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Set up menu bar app foundation",
+      "description": "As a developer, I need to set up the basic macOS menu bar app structure so that we have a foundation to build upon.",
+      "acceptanceCriteria": [
+        "Create Swift package or Xcode project for macOS app",
+        "Configure app as LSUIElement (no dock icon)",
+        "Display basic icon in macOS menu bar",
+        "Clicking menu bar icon shows empty dropdown menu",
+        "App targets macOS 13.0+",
+        "swift build passes"
+      ],
+      "priority": 1,
+      "passes": true,
+      "dependsOn": [],
+      "completionNotes": "Completed by agent"
+    },
+    {
+      "id": "US-002",
+      "title": "Add menu bar dropdown structure",
+      "description": "As a user, I want to access the app from the menu bar so that it doesn't clutter my dock.",
+      "acceptanceCriteria": [
+        "Menu bar dropdown includes placeholder for color history section",
+        "Menu includes separator between sections",
+        "Menu includes Settings menu item",
+        "Menu includes Quit option that exits the app",
+        "swift build passes"
+      ],
+      "priority": 2,
+      "passes": false,
+      "dependsOn": [
+        "US-001"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Implement color data model and storage",
+      "description": "As a developer, I need a data model for colors and persistence layer so that color history can be saved.",
+      "acceptanceCriteria": [
+        "Create Color model with hex code and RGB values",
+        "Create ColorHistoryManager to manage up to 20 colors",
+        "Persist history to UserDefaults",
+        "History loads automatically on app launch",
+        "Handle corrupted data gracefully (reset to empty)",
+        "swift build passes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "dependsOn": [
+        "US-001"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Display color history in menu",
+      "description": "As a user, I want to see my last 20 picked colors in a dropdown so that I can quickly access colors I've used recently.",
+      "acceptanceCriteria": [
+        "Menu bar dropdown shows color entries from history",
+        "Each entry displays color swatch and hex code",
+        "Most recent color appears at the top",
+        "When history exceeds 20 items, oldest is removed",
+        "Empty state shown when no colors in history",
+        "swift build passes"
+      ],
+      "priority": 4,
+      "passes": false,
+      "dependsOn": [
+        "US-002",
+        "US-003"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Implement global hotkey registration",
+      "description": "As a developer, I need to register and handle global keyboard shortcuts so that the color picker can be triggered from anywhere.",
+      "acceptanceCriteria": [
+        "Set up global hotkey handling using Carbon.HIToolbox or HotKey library",
+        "Default hotkey is registered on app launch",
+        "Hotkey works system-wide regardless of active application",
+        "Store hotkey preference in UserDefaults",
+        "Preference persists across restarts",
+        "swift build passes"
+      ],
+      "priority": 5,
+      "passes": false,
+      "dependsOn": [
+        "US-001"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Implement color picker activation",
+      "description": "As a user, I want to press a keyboard shortcut to activate a color picker so that I can quickly sample any color on my screen.",
+      "acceptanceCriteria": [
+        "Pressing the hotkey activates NSColorSampler",
+        "Picker shows zoomed preview of area under cursor",
+        "Pressing Escape cancels the picker",
+        "Picker activates within 200ms of hotkey press",
+        "swift build passes"
+      ],
+      "priority": 6,
+      "passes": false,
+      "dependsOn": [
+        "US-005"
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "Implement color capture and clipboard copy",
+      "description": "As a user, I want to click to capture a color and have it copied automatically so that I can immediately paste the hex code.",
+      "acceptanceCriteria": [
+        "Clicking while picker is active captures the color at cursor position",
+        "Hex code (format: #RRGGBB) is automatically copied to clipboard",
+        "Captured color is added to history",
+        "RGB values are stored in history entry",
+        "swift build passes"
+      ],
+      "priority": 7,
+      "passes": false,
+      "dependsOn": [
+        "US-003",
+        "US-006"
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "Add copy confirmation notification",
+      "description": "As a user, I want visual confirmation when a color is copied so that I know the action succeeded.",
+      "acceptanceCriteria": [
+        "System notification confirms the captured color",
+        "Notification shows hex code that was copied",
+        "Uses UserNotifications framework",
+        "swift build passes"
+      ],
+      "priority": 8,
+      "passes": false,
+      "dependsOn": [
+        "US-007"
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "Implement history item interactions",
+      "description": "As a user, I want to interact with colors in my history so that I can copy them again or manage my history.",
+      "acceptanceCriteria": [
+        "Left-click on history item copies hex to clipboard",
+        "Right-click shows context menu with Copy Hex option",
+        "Right-click menu includes Copy RGB (rgb(R, G, B)) option",
+        "Right-click menu includes Delete from history option",
+        "Visual feedback confirms copy action",
+        "swift build passes"
+      ],
+      "priority": 9,
+      "passes": false,
+      "dependsOn": [
+        "US-004"
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "Create settings window",
+      "description": "As a developer, I need a settings window to hold user preferences.",
+      "acceptanceCriteria": [
+        "Settings menu item opens a settings window",
+        "Window has proper macOS styling",
+        "Window can be closed",
+        "swift build passes"
+      ],
+      "priority": 10,
+      "passes": false,
+      "dependsOn": [
+        "US-002"
+      ]
+    },
+    {
+      "id": "US-011",
+      "title": "Add customizable hotkey setting",
+      "description": "As a user, I want to set my own keyboard shortcut so that it doesn't conflict with my other apps.",
+      "acceptanceCriteria": [
+        "Settings panel allows recording a new hotkey",
+        "Hotkey is validated (not a system-reserved shortcut)",
+        "New hotkey takes effect immediately",
+        "Hotkey preference persists across restarts",
+        "swift build passes"
+      ],
+      "priority": 11,
+      "passes": false,
+      "dependsOn": [
+        "US-005",
+        "US-010"
+      ]
+    },
+    {
+      "id": "US-012",
+      "title": "Add launch at login setting",
+      "description": "As a user, I want to have the app start automatically when I log in so that it's always available.",
+      "acceptanceCriteria": [
+        "Settings includes Launch at Login toggle",
+        "Uses macOS ServiceManagement for proper implementation",
+        "Setting persists across restarts",
+        "swift build passes"
+      ],
+      "priority": 12,
+      "passes": false,
+      "dependsOn": [
+        "US-010"
+      ]
+    },
+    {
+      "id": "US-013",
+      "title": "Handle accessibility permissions",
+      "description": "As a user, I want clear prompts for required permissions so that I understand why they're needed.",
+      "acceptanceCriteria": [
+        "App checks for Accessibility permission on launch",
+        "App checks for Screen Recording permission on launch",
+        "Clear prompts explain why permissions are needed",
+        "Graceful handling when permissions are denied",
+        "swift build passes"
+      ],
+      "priority": 13,
+      "passes": false,
+      "dependsOn": [
+        "US-006"
+      ]
+    }
+  ],
+  "metadata": {
+    "updatedAt": "2026-01-17T13:13:40.497Z"
+  }
+}
